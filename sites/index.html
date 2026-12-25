@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sites · SanTexFR</title>
+<meta name="description" content="Trois sites faits par SanTexFR : serenity-craft.fr, heliumhosting.fr et tp-gur.fr.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="canonical" href="https://santexfr.github.io/sites/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://santexfr.github.io/sites/">
+<meta property="og:title" content="Sites · SanTexFR">
+<meta property="og:description" content="Trois sites faits par SanTexFR : serenity-craft.fr, heliumhosting.fr et tp-gur.fr.">
+<meta property="og:image" content="https://santexfr.github.io/img/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="/style.css">
+<script src="/script.js" defer></script>
+</head>
+<body>
+<a class="passer" href="#contenu">Aller au contenu</a>
+
+<header class="haut plein passe" id="haut">
+ <a href="/" class="haut-nom">SanTexFR</a>
+ <nav aria-label="Menu"><a href="/projets/">Projets</a><a href="/sites/" aria-current="page">Sites</a><a href="#contact">Contact</a><button type="button" class="son" id="son" aria-pressed="false" aria-label="Lancer la musique"><i></i><i></i><i></i><i></i></button></nav>
+</header>
+
+<main id="contenu" data-page="page" tabindex="-1">
+<section class="page-tete">
+ <h1>Sites</h1>
+ <p>J'ai conçu et codé ces trois sites. Ils sont tous en ligne.</p>
+</section>
+<section class="liste" aria-label="Liste des sites">
+ <a class="ligne" href="https://serenity-craft.fr/" target="_blank" rel="noopener">
+  <span class="ligne-img"><img fetchpriority="high" src="/img/site-serenity.webp" width="1024" height="3200" alt="" decoding="async"></span>
+  <span class="ligne-txt"><b>SerenityCraft</b><span>Le site du serveur Minecraft : boutique, votes, classements, wiki et comptes liés au jeu.</span><small>SvelteKit, TypeScript, PostgreSQL</small></span>
+  <i class="fleche dehors" aria-hidden="true"></i>
+ </a>
+ <a class="ligne" href="https://heliumhosting.fr/" target="_blank" rel="noopener">
+  <span class="ligne-img"><img loading="lazy" src="/img/site-helium.webp" width="1024" height="3200" alt="" decoding="async"></span>
+  <span class="ligne-txt"><b>HeliumHosting</b><span>La vitrine de l'hébergeur, avec un configurateur qui recommande l'offre selon le jeu et la mémoire.</span><small>JavaScript, Vite, Tailwind CSS</small></span>
+  <i class="fleche dehors" aria-hidden="true"></i>
+ </a>
+ <a class="ligne" href="https://tp-gur.fr/" target="_blank" rel="noopener">
+  <span class="ligne-img"><img loading="lazy" src="/img/site-tpgur.webp" width="1024" height="3200" alt="" decoding="async"></span>
+  <span class="ligne-txt"><b>TP GUR</b><span>Le site d'une entreprise de travaux publics : devis en ligne, espace client et espace de gestion.</span><small>PHP et MySQL, sans dépendance</small></span>
+  <i class="fleche dehors" aria-hidden="true"></i>
+ </a>
+</section>
+
+<section class="fin" id="contact" aria-labelledby="t-contact">
+ <div class="fin-in">
+  <h2 id="t-contact">Écrivez-moi sur Discord</h2>
+  <p class="fin-liens"><button type="button" class="bouton copier" data-copier="santexfr"><b>santexfr</b><span aria-live="polite">Copier</span></button><a class="lien" href="https://github.com/SanTexFR" target="_blank" rel="noopener">GitHub</a></p>
+ </div>
+ <p class="fin-nom" id="fin-nom" aria-hidden="true">SanTexFR</p>
+</section>
+</main>
+
+<aside class="disque" id="disque" aria-label="Musique" hidden>
+ <div class="disque-video"><div id="disque-yt"></div></div>
+ <div class="disque-bas" id="disque-bas">
+  <button type="button" class="disque-lire" id="disque-lire" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/><path class="ic-lire" d="M8 5.2v13.6L19 12z"/></svg></button>
+  <p><b>You Got It</b><a href="https://www.youtube.com/watch?v=SC1FgjqDscA&amp;t=66s" target="_blank" rel="noopener">Prismo, feat. Billyracxx</a></p>
+  <button type="button" class="disque-fermer" id="disque-fermer" aria-label="Couper et fermer la musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <span class="disque-temps" aria-hidden="true"><i id="disque-temps"></i></span>
+ </div>
+</aside>
+<div class="eclat" id="eclat" aria-hidden="true"></div>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SanTexFR · Fondateur et développeur</title>
+<meta name="description" content="SanTexFR, développeur et fondateur de SerenityCraft (serveur Minecraft) et de HeliumHosting (hébergement de serveurs de jeux).">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="canonical" href="https://santexfr.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://santexfr.github.io/">
+<meta property="og:title" content="SanTexFR · Fondateur et développeur">
+<meta property="og:description" content="SanTexFR, développeur et fondateur de SerenityCraft (serveur Minecraft) et de HeliumHosting (hébergement de serveurs de jeux).">
+<meta property="og:image" content="https://santexfr.github.io/img/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="/style.css">
+<script src="/script.js" defer></script>
+</head>
+<body>
+<a class="passer" href="#contenu">Aller au contenu</a>
+
+<header class="haut" id="haut">
+ <a href="/" class="haut-nom">SanTexFR</a>
+ <nav aria-label="Menu"><a href="/projets/">Projets</a><a href="/sites/">Sites</a><a href="#contact">Contact</a><button type="button" class="son" id="son" aria-pressed="false" aria-label="Lancer la musique"><i></i><i></i><i></i><i></i></button></nav>
+</header>
+
+<main id="contenu" data-page="accueil" tabindex="-1">
+<section class="ouverture" id="debut">
+ <div class="plan">
+  <h1 class="nom" id="nom">San<span id="lettre-t">T</span>exFR</h1>
+  <p class="ouv-role">Fondateur et développeur</p>
+  <button type="button" class="ouv-son" id="ouv-son"><span class="ouv-son-rond" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg></span><span>Entrer avec le son<small>Prismo, You Got It</small></span></button>
+  <p class="ouv-bas"><span>Défiler</span><i aria-hidden="true"></i></p>
+ </div>
+</section>
+
+<section class="manifeste" id="manifeste">
+ <div class="plan">
+  <p class="mots" id="mots">Je code mes projets, je fais leurs sites, je gère les serveurs et l'équipe qui va avec.</p>
+ </div>
+</section>
+
+<section class="scene ile" id="serenitycraft" aria-labelledby="t-serenity">
+ <div class="plan">
+  <canvas id="ile" aria-hidden="true"></canvas>
+  <div class="etapes">
+   <article class="etape etape-titre">
+    <h2 id="t-serenity">Serenity&shy;Craft</h2>
+    <p>Serveur Minecraft francophone, en ligne depuis 2025. J'en suis le fondateur et le développeur principal.</p>
+   </article>
+   <article class="etape">
+    <h3>Plus de 90 commandes et systèmes dans un seul plugin</h3>
+    <p>Économie, métiers, guildes, événements : tout est développé en interne, en Java sous Folia.</p>
+   </article>
+  </div>
+  <div class="chiffres">
+   <dl>
+    <div><dt>joueurs uniques</dt><dd><span data-n="13000">13 000</span>+</dd></div>
+    <div><dt>paiements traités</dt><dd><span data-n="1500">1 500</span>+</dd></div>
+    <div><dt>commandes et systèmes</dt><dd><span data-n="90">90</span>+</dd></div>
+   </dl>
+   <a class="lien" href="/projets/serenitycraft/">Voir le projet</a>
+  </div>
+ </div>
+</section>
+
+<section class="scene helium" id="heliumhosting" aria-labelledby="t-helium">
+ <div class="plan">
+  <div class="he-titre">
+   <h2 id="t-helium">Helium&shy;Hosting</h2>
+   <p>Hébergeur français de serveurs de jeux, que j'ai fondé et lancé en décembre 2026.</p>
+  </div>
+  <div class="he-panel" id="he-panel">
+   <picture><source media="(max-width:700px)" srcset="/img/panel-console-m.webp"><img src="/img/panel-console.webp" width="1440" height="900" alt="Panel HeliumHosting : la console d'un serveur" loading="lazy" decoding="async"></picture>
+   <picture><source media="(max-width:700px)" srcset="/img/panel-monitoring-m.webp"><img src="/img/panel-monitoring.webp" width="1440" height="900" alt="Panel HeliumHosting : le monitoring" loading="lazy" decoding="async"></picture>
+  </div>
+  <div class="he-legendes"><p>J'ai développé le thème et l'extension du panel Pterodactyl.</p></div>
+  <div class="he-sauve">
+   <div class="he-sauve-txt">
+    <h3>Des sauvegardes qui ne copient que ce qui change</h3>
+    <p class="he-gain"><b><span class="env">~</span><span id="gain">80</span> %</b> de stockage économisé</p>
+    <a class="lien" href="/projets/heliumhosting/">Voir le projet</a>
+   </div>
+   <canvas id="sauve" aria-hidden="true"></canvas>
+  </div>
+ </div>
+</section>
+
+<section class="vitrine" id="vitrine" aria-labelledby="t-sites">
+ <div class="vitrine-tete"><h2 id="t-sites">Trois sites</h2><a class="lien" href="/sites/">Voir les sites</a></div>
+ <div class="vitrine-rang">
+  <a class="cadre" href="https://serenity-craft.fr/" target="_blank" rel="noopener"><span class="barre">serenity-craft.fr</span><span class="vue"><img src="/img/site-serenity.webp" width="1024" height="3200" alt="Page d'accueil de serenity-craft.fr" loading="lazy" decoding="async"></span></a>
+  <a class="cadre" href="https://heliumhosting.fr/" target="_blank" rel="noopener"><span class="barre">heliumhosting.fr</span><span class="vue"><img src="/img/site-helium.webp" width="1024" height="3200" alt="Page d'accueil de heliumhosting.fr" loading="lazy" decoding="async"></span></a>
+  <a class="cadre" href="https://tp-gur.fr/" target="_blank" rel="noopener"><span class="barre">tp-gur.fr</span><span class="vue"><img src="/img/site-tpgur.webp" width="1024" height="3200" alt="Page d'accueil de tp-gur.fr" loading="lazy" decoding="async"></span></a>
+ </div>
+</section>
+
+<section class="scene tom" id="tom" aria-labelledby="t-tom">
+ <div class="plan">
+  <canvas id="ondes" aria-hidden="true"></canvas>
+  <div class="tom-txt">
+   <p class="tom-av">J'ai aussi travaillé pour</p>
+   <h2 id="t-tom">Tom&nbsp;ASMR</h2>
+   <p class="tom-ap"><span>Des plugins pour quelques-uns de ses concepts de vidéos Minecraft, et un serveur Minecraft. Il a plus de <b>520&nbsp;000 abonnés</b> sur YouTube.</span><a class="lien" href="https://www.youtube.com/@TomAsmrfr" target="_blank" rel="noopener">Voir la chaîne</a></p>
+  </div>
+ </div>
+</section>
+<section class="fin" id="contact" aria-labelledby="t-contact">
+ <div class="fin-in">
+  <h2 id="t-contact">Écrivez-moi sur Discord</h2>
+  <p class="fin-liens"><button type="button" class="bouton copier" data-copier="santexfr"><b>santexfr</b><span aria-live="polite">Copier</span></button><a class="lien" href="https://github.com/SanTexFR" target="_blank" rel="noopener">GitHub</a></p>
+ </div>
+ <p class="fin-nom" id="fin-nom" aria-hidden="true">SanTexFR</p>
+</section>
+</main>
+
+<aside class="disque" id="disque" aria-label="Musique" hidden>
+ <div class="disque-video"><div id="disque-yt"></div></div>
+ <div class="disque-bas" id="disque-bas">
+  <button type="button" class="disque-lire" id="disque-lire" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/><path class="ic-lire" d="M8 5.2v13.6L19 12z"/></svg></button>
+  <p><b>You Got It</b><a href="https://www.youtube.com/watch?v=SC1FgjqDscA&amp;t=66s" target="_blank" rel="noopener">Prismo, feat. Billyracxx</a></p>
+  <button type="button" class="disque-fermer" id="disque-fermer" aria-label="Couper et fermer la musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <span class="disque-temps" aria-hidden="true"><i id="disque-temps"></i></span>
+ </div>
+</aside>
+<div class="eclat" id="eclat" aria-hidden="true"></div>
+</body>
+</html>
