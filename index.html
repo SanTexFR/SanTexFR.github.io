@@ -19,8 +19,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className='js'</script>
-<link rel="stylesheet" href="/style.css">
-<script src="/script.js" defer></script>
+<link rel="stylesheet" href="/style.css?v=2">
+<script src="/script.js?v=2" defer></script>
 </head>
 <body>
 <a class="passer" href="#contenu">Aller au contenu</a>
@@ -42,6 +42,7 @@
 
 <section class="manifeste" id="manifeste">
  <div class="plan">
+  <canvas id="blocs" aria-hidden="true"></canvas>
   <p class="mots" id="mots">Je code mes projets, je fais leurs sites, je gère les serveurs et l'équipe qui va avec.</p>
  </div>
 </section>
@@ -93,15 +94,18 @@
 </section>
 
 <section class="vitrine" id="vitrine" aria-labelledby="t-sites">
+ <div class="vitrine-in">
  <div class="vitrine-tete"><h2 id="t-sites">Trois sites</h2><a class="lien" href="/sites/">Voir les sites</a></div>
  <div class="vitrine-rang">
   <a class="cadre" href="https://serenity-craft.fr/" target="_blank" rel="noopener"><span class="barre">serenity-craft.fr</span><span class="vue"><img src="/img/site-serenity.webp" width="1024" height="3200" alt="Page d'accueil de serenity-craft.fr" loading="lazy" decoding="async"></span></a>
   <a class="cadre" href="https://heliumhosting.fr/" target="_blank" rel="noopener"><span class="barre">heliumhosting.fr</span><span class="vue"><img src="/img/site-helium.webp" width="1024" height="3200" alt="Page d'accueil de heliumhosting.fr" loading="lazy" decoding="async"></span></a>
   <a class="cadre" href="https://tp-gur.fr/" target="_blank" rel="noopener"><span class="barre">tp-gur.fr</span><span class="vue"><img src="/img/site-tpgur.webp" width="1024" height="3200" alt="Page d'accueil de tp-gur.fr" loading="lazy" decoding="async"></span></a>
  </div>
+ </div>
 </section>
 
 <section class="scene tom" id="tom" aria-labelledby="t-tom">
+ <canvas id="bord" aria-hidden="true"></canvas>
  <div class="plan">
   <canvas id="ondes" aria-hidden="true"></canvas>
   <div class="tom-txt">
@@ -111,23 +115,28 @@
   </div>
  </div>
 </section>
-<section class="fin" id="contact" aria-labelledby="t-contact">
+<section class="fin-scene" id="contact" aria-labelledby="t-contact">
+ <div class="fin-cadre">
+ <div class="fin">
  <div class="fin-in">
   <h2 id="t-contact">Écrivez-moi sur Discord</h2>
   <p class="fin-liens"><button type="button" class="bouton copier" data-copier="santexfr"><b>santexfr</b><span aria-live="polite">Copier</span></button><a class="lien" href="https://github.com/SanTexFR" target="_blank" rel="noopener">GitHub</a></p>
  </div>
  <p class="fin-nom" id="fin-nom" aria-hidden="true">SanTexFR</p>
+ </div>
+ <i class="fente" aria-hidden="true"></i><i class="fente" aria-hidden="true"></i>
+ </div>
 </section>
 </main>
 
 <aside class="disque" id="disque" aria-label="Musique" hidden>
- <div class="disque-video"><div id="disque-yt"></div></div>
  <div class="disque-bas" id="disque-bas">
   <button type="button" class="disque-lire" id="disque-lire" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/><path class="ic-lire" d="M8 5.2v13.6L19 12z"/></svg></button>
-  <p><b>You Got It</b><a href="https://www.youtube.com/watch?v=SC1FgjqDscA&amp;t=66s" target="_blank" rel="noopener">Prismo, feat. Billyracxx</a></p>
+  <p><b>You Got It</b><a href="https://soundcloud.com/prismomusic/yougotit" target="_blank" rel="noopener">Prismo, feat. Billyracxx</a></p>
   <button type="button" class="disque-fermer" id="disque-fermer" aria-label="Couper et fermer la musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <span class="disque-temps" aria-hidden="true"><i id="disque-temps"></i></span>
  </div>
+ <div class="disque-source" id="disque-source"></div>
 </aside>
 <div class="eclat" id="eclat" aria-hidden="true"></div>
 </body>

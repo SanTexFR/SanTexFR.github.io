@@ -37,11 +37,35 @@ const ouverture={
     }
 };
 
+const alea=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5;return s-Math.floor(s);}; // hasard, toujours le même au même endroit
+
 // ---------- Manifeste : la phrase s'écrit mot à mot
 const mots=$('#mots');
 mots.innerHTML=mots.textContent.trim().split(/[ \n]+/).map(m=>`<span>${m}</span>`).join(' ');
 const listeMots=$$('span',mots);
-const manifeste={el:$('.manifeste'),jouer(p){const n=part(p,-.55,.1)*listeMots.length;listeMots.forEach((m,i)=>m.classList.toggle('dit',i<n));}};
+// ... puis des blocs orange poussent là où l'île va naître, gagnent toute la page et s'éteignent
+const mur=$('#blocs'),c4=mur.getContext('2d');
+const manifeste={
+    el:$('.manifeste'),
+    mesurer(){
+        this.d=Math.min(devicePixelRatio||1,1.5);mur.width=Math.round(L*this.d);mur.height=Math.round(H*this.d);
+        const c=Math.max(L<900?46:64,L/(L<900?9:24)),nx=Math.ceil(L/c),ny=Math.ceil(H/c),X=L*(L<900?.5:.7),Y=H*(L<900?.42:.62);
+        this.cases=[];let loin=0;
+        for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(i+.5)*c,y=(j+.5)*c,r=Math.hypot(x-X,y-Y);loin=Math.max(loin,r);this.cases.push([x,y,r,alea(i+1,j+3)]);}
+        this.cases.forEach(k=>{k[2]/=loin;});this.c=c;
+    },
+    jouer(p){
+        const n=part(p,-.5,.08)*listeMots.length;listeMots.forEach((m,i)=>m.classList.toggle('dit',i<n));
+        const q=part(p,.29,.86),g=c4;g.setTransform(this.d,0,0,this.d,0,0);g.clearRect(0,0,L,H);
+        if(q<=0)return;
+        if(q>=1){g.fillStyle='#0b0c0e';g.fillRect(0,0,L,H);return;}
+        for(const [x,y,r,a] of this.cases){
+            const e=part(q,r*.5+a*.18,r*.5+a*.18+.3);if(e<=0)continue;
+            const t=Math.ceil(this.c*arrive(borne(e*1.7)))+(e>.55?1:0),f=doux(part(e,.3,.95));
+            g.fillStyle=`rgb(${mix(255,11,f)|0},${mix(91,12,f)|0},${mix(46,14,f)|0})`;g.fillRect(x-t/2,y-t/2,t,t);
+        }
+    }
+};
 
 // ---------- SerenityCraft : une île en blocs, construite quartier par quartier
 // Petit moteur 3D sur canvas 2D : des cubes, une caméra qui tourne, les faces triées du fond vers l'avant.
@@ -51,7 +75,6 @@ const cubes=[],place=new Map();
 const cle=(x,y,z)=>x+','+y+','+z;
 const poser=(x,y,z,t,phase,ordre=0)=>{const k=cle(x,y,z);const c={x,y,z,t,phase,ordre};if(place.has(k))cubes[place.get(k)]=c;else{place.set(k,cubes.length);cubes.push(c);}};
 const bloc=(x0,x1,y0,y1,z0,z1,t,ph,o=0)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)poser(x,y,z,t,ph,o+(y-y0));};
-const alea=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5;return s-Math.floor(s);};
 (()=>{
     // le terrain : un disque irrégulier qui s'amincit vers le bas
     const R=9.6;
@@ -88,7 +111,7 @@ const alea=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5;return s-Math.floor
     [[1,2,'bleu'],[-1,-3,'toit'],[8,-1,'or'],[1,-5,'tissu'],[-6,1,'bleu'],[2,5,'toit'],[7,0,'bleu'],[-4,-1,'or'],[0,8,'toit'],[-8,2,'tissu']].forEach(([x,z,c],i)=>{poser(x,1,z,c,5,i*2);poser(x,2,z,'peau',5,i*2+1);});
 })();
 // instant d'arrivée de chaque bloc, dans la fenêtre de son quartier
-const FENETRES=[[-.3,.1],[.15,.29],[.27,.4],[.37,.51],[.47,.6],[.57,.66]];
+const FENETRES=[[-.2,.08],[.15,.29],[.27,.4],[.37,.51],[.47,.6],[.57,.66]];
 {const max=[],min=[];cubes.forEach(c=>{max[c.phase]=Math.max(max[c.phase]??-1e9,c.ordre);min[c.phase]=Math.min(min[c.phase]??1e9,c.ordre);});
 cubes.forEach(c=>{const [a,b]=FENETRES[c.phase],o=(c.ordre-min[c.phase])/Math.max(1,max[c.phase]-min[c.phase]);c.t0=a+(b-a)*(o*.8+alea(c.x*3+c.y,c.z)*.2);c.pose=0;});}
 const FACES=[[1,0,0,[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],[-1,0,0,[[0,0,1],[0,1,1],[0,1,0],[0,0,0]]],[0,0,1,[[1,0,1],[1,1,1],[0,1,1],[0,0,1]]],[0,0,-1,[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]],[0,1,0,[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]]];
@@ -97,12 +120,13 @@ const etapes=$$('.etape'),chiffres=$('.chiffres'),nombres=$$('[data-n]');
 const BORNES=[[-1,.19],[.25,.68]];
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u202f');
 const ile={
-    el:$('.ile'),continu:true,
+    el:$('.ile'),continu:true,entree:true,
     mesurer(){this.d=Math.min(devicePixelRatio||1,L<900?2:1.5);toile.width=Math.round(L*this.d);toile.height=Math.round(H*this.d);},
-    jouer(p,t){
+    jouer(p,t,q){
+        toile.parentElement.style.visibility=q>0?'visible':'hidden';
         const fin=doux(part(p,.68,.86)),etroit=L<=900;
         etapes.forEach((e,i)=>{
-            const [a,b]=BORNES[i],o=Math.min(i?part(p,a,a+.05):1,1-part(p,b-.04,b)),y=(i?(1-arrive(part(p,a,a+.07)))*50:0)-part(p,b-.045,b)*40;
+            const [a,b]=BORNES[i],o=Math.min(i?part(p,a,a+.05):part(q,.66,.94),1-part(p,b-.04,b)),y=(1-arrive(i?part(p,a,a+.07):part(q,.66,1)))*50-part(p,b-.045,b)*40;
             e.style.opacity=o.toFixed(3);e.style.visibility=o>0?'visible':'hidden';e.style.transform=etroit?`translateY(${y.toFixed(1)}px)`:`translateY(calc(-50% + ${y.toFixed(1)}px))`;
         });
         chiffres.style.opacity=part(p,.74,.82);chiffres.style.visibility=p>.74?'visible':'hidden';
@@ -115,8 +139,8 @@ const ile={
         const ang=.7+p*3.4+t*.00006,co=Math.cos(ang),si=Math.sin(ang),phi=mix(.5,.62,part(p,.1,.8))-fin*.2,cp=Math.cos(phi),sp=Math.sin(phi);
         const taille=Math.min(w/(etroit?25:31),h/(etroit?36:29.5))*mix(1,.9,titre)*mix(1,etroit?.8:.86,fin);
         const cx=w*(etroit?.5:mix(mix(.72,.69,1-titre),.5,fin)),cy=h*(etroit?mix(.42,.36,fin):mix(.65,.55,fin)+.02*Math.sin(t*.0007));
-        g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0c0e';g.fillRect(0,0,w,h);
-        const lueur=g.createRadialGradient(cx,cy,0,cx,cy,taille*19);lueur.addColorStop(0,'rgba(255,150,96,.13)');lueur.addColorStop(1,'rgba(11,12,14,0)');g.fillStyle=lueur;g.fillRect(0,0,w,h);
+        g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);
+        const lueur=g.createRadialGradient(cx,cy,0,cx,cy,taille*19);lueur.addColorStop(0,'rgba(255,150,96,'+(.13*part(p,-.12,.05)*(1-doux(part(p,.66,.9)))).toFixed(3)+')');lueur.addColorStop(1,'rgba(255,150,96,0)');g.fillStyle=lueur;g.fillRect(0,0,w,h);
         const voile=mix(1,.38,fin);
         // lumière de chaque face selon l'angle de la caméra
         const lum=FACES.map(f=>{if(f[1])return 1;const px=f[0]*co-f[2]*si,pz=f[0]*si+f[2]*co;return pz<=.001?0:.5+.26*pz-.14*px;});
@@ -152,8 +176,10 @@ const NUITS=7,CASES=40;
 const garde=(n,i)=>n===0||(i*7+n*13)%20===n%20&&true||((i+n*11)%40===3); // la première copie est complète, puis quelques blocs par nuit
 let gardees=0;for(let n=0;n<NUITS;n++)for(let i=0;i<CASES;i++)if(garde(n,i))gardees++;
 const helium={
-    el:$('.helium'),
-    mesurer(){this.d=Math.min(devicePixelRatio||1,2);const r=toile2.getBoundingClientRect();this.w=toile2.offsetWidth;this.h=toile2.offsetHeight;toile2.width=Math.round(this.w*this.d);toile2.height=Math.round(this.h*this.d);},
+    el:$('.helium'),sortie:true,
+    mesurer(){this.d=Math.min(devicePixelRatio||1,2);const r=toile2.getBoundingClientRect();this.w=toile2.offsetWidth;this.h=toile2.offsetHeight;toile2.width=Math.round(this.w*this.d);toile2.height=Math.round(this.h*this.d);
+        const e=this.h*.035,hn=(this.h-e*(NUITS-1))/NUITS,cw=this.w/20,ch=hn/2;let i=0,n=3;for(let k=0;k<CASES;k++)if(garde(n,k)){i=k;break;}
+        this.boite={x:toile2.offsetLeft+(i%20)*cw+cw*.13,y:toile2.offsetTop+n*(hn+e)+Math.floor(i/20)*ch+ch*.13,l:cw*.74,h:ch*.74};},
     jouer(p){
         const leve=doux(part(p,.04,.33)),part2=doux(part(p,.5,.62));
         heTitre.style.transform=`translateY(${(-leve*H*.62).toFixed(1)}px) scale(${mix(1,.8,leve).toFixed(3)})`;heTitre.style.opacity=1-part(p,.15,.28);
@@ -185,15 +211,38 @@ const helium={
 };
 
 // ---------- Les trois sites : chaque page défile dans son cadre pendant qu'on passe devant
-const cadres=$$('.vitrine .vue');
-const vitrine={el:$('.vitrine'),jouer(){cadres.forEach((v,i)=>{const r=v.getBoundingClientRect(),m=v.firstElementChild,q=borne((H*(.92-i*.05)-r.top)/(H+r.height*.6));m.style.transform=`translateY(${(-q*Math.max(0,m.offsetHeight-r.height)*.8).toFixed(1)}px)`;});}};
+const cadres=$$('.vitrine .vue'),feuille=$('.vitrine-in'),contenu=[...feuille.children];
+const vitrine={el:$('.vitrine'),entree:true,jouer(p,t,q){
+    // une case orange grandit, le papier s'ouvre en son centre, et son bord s'affine jusqu'à disparaître
+    if(q>=1){feuille.style.clipPath='none';feuille.style.background='';}
+    else if(q<=0)feuille.style.clipPath='inset(50%)';
+    else{
+        const b=helium.boite,e=Math.pow(doux(part(q,.04,.86)),1.5),v=1-e,bas=e<1?feuille.offsetHeight-H:0,x0=b.x*v,y0=b.y*v,l=L-(L-b.x-b.l)*v-x0,h=H-(H-b.y-b.h)*v-y0,k=Math.min(l,h)/2*Math.pow(1-doux(part(q,.24,.84)),1.6);
+        feuille.style.clipPath=`inset(${(b.y*v).toFixed(1)}px ${((L-b.x-b.l)*v).toFixed(1)}px ${(bas+(H-b.y-b.h)*v).toFixed(1)}px ${(b.x*v).toFixed(1)}px)`;
+        feuille.style.background=`linear-gradient(var(--papier),var(--papier)) ${(x0+k).toFixed(1)}px ${(y0+k).toFixed(1)}px/${(l-k*2).toFixed(1)}px ${(k<1?feuille.offsetHeight:h-k*2).toFixed(1)}px no-repeat var(--vif)`;
+    }
+    contenu.forEach((c,i)=>{const o=part(q,.56+i*.1,.86+i*.1);c.style.opacity=o.toFixed(3);c.style.transform=o<1?`translateY(${((1-arrive(o))*(60+i*60)).toFixed(1)}px)`:'none';});
+    const s=(y-this.haut)/H-.8;cadres.forEach((v,i)=>{const m=v.firstElementChild,d=doux(borne((s-i*.07)/1.35));m.style.transform=`translateY(${(-d*Math.max(0,m.offsetHeight-v.offsetHeight)*.82).toFixed(1)}px)`;});}};
 
 // ---------- Tom ASMR : des ondes sonores agitées, qui s'apaisent au fil du défilement
 const mer=$('#ondes'),c3=mer.getContext('2d'),tomAv=$('.tom-av'),tomNom=$('#t-tom'),tomAp=$('.tom-ap');
+const lisiere=$('#bord'),c5=lisiere.getContext('2d');
 const tom={
-    el:$('.tom'),continu:true,
-    mesurer(){this.d=Math.min(devicePixelRatio||1,L<900?2:1.5);mer.width=Math.round(L*this.d);mer.height=Math.round(H*this.d);},
+    el:$('.tom'),continu:true,sortie:true,
+    mesurer(){this.d=Math.min(devicePixelRatio||1,L<900?2:1.5);mer.width=Math.round(L*this.d);mer.height=Math.round(H*this.d);this.hb=lisiere.offsetHeight;lisiere.width=mer.width;lisiere.height=Math.round(this.hb*this.d);const n=L<900?15:21;this.ligne=H*(.06+.88*Math.round((n-1)*.8)/(n-1));},
+    border(p,t){
+        // p va de -2 (le bord arrive en bas) à 0 (il sort en haut) : l'onde est au plus fort à mi-chemin
+        const g=c5,w=lisiere.width,h=lisiere.height,s=t*.001,fr=L<900?.55:1,vie=Math.sin(Math.PI*borne((p+2.05)/2.05)),pas=Math.max(5,w/200);
+        g.clearRect(0,0,w,h);if(p>.02)return;
+        const y=(u,k)=>{const env=Math.pow(Math.sin(Math.PI*borne(u)),1.3);return h*(1-(.06+.3*vie+k*.075))+h*.3*vie*env*(Math.sin(u*fr*25+s*3.1+k*.7)*Math.sin(u*fr*9-s*1.7+k*.5)+.35*Math.sin(u*fr*58-s*5+k))*(1-k*.09);};
+        const trace=k=>{g.beginPath();for(let x=0;x<=w+pas;x+=pas)x?g.lineTo(x,y(x/w,k)):g.moveTo(0,y(0,k));};
+        g.lineWidth=1.5*this.d;g.strokeStyle='#0b0c0e';
+        for(let k=5;k>0;k--){g.globalAlpha=.6*vie*(1-k/6);trace(k);g.stroke();}
+        g.globalAlpha=1;trace(0);g.lineTo(w,h);g.lineTo(0,h);g.closePath();g.fillStyle='#0b0c0e';g.fill();
+        g.strokeStyle='#ff5b2e';g.lineWidth=3*this.d;g.globalAlpha=borne(vie*2);trace(0);g.stroke();g.globalAlpha=1;
+    },
     jouer(p,t){
+        this.border(p,t);
         const calme=doux(part(p,-1.1,.6)),pose=(e,a)=>{const q=arrive(part(p,a,a+.6));e.style.opacity=q.toFixed(3);e.style.transform=`translateY(${((1-q)*60).toFixed(1)}px)`;};
         pose(tomAv,-1);pose(tomNom,-.9);pose(tomAp,-.5);
         const g=c3,w=mer.width,h=mer.height,n=L<900?15:21,fr=L<900?.5:1,pas=Math.max(5,w/170),s=t*.001;
@@ -213,7 +262,18 @@ const tom={
     }
 };
 
-return [ouverture,manifeste,ile,helium,vitrine,tom];
+// ---------- Contact : la ligne orange, enfin calme, s'ouvre en deux
+const page=$('.fin-cadre .fin'),fentes=$$('.fente'),grand=$('#fin-nom'),adresse=$('.fin-in');
+const contact={el:$('.fin-scene'),entree:true,jouer(p,t,q){
+    const e=Math.pow(doux(part(q,.12,.86)),1.25),y0=tom.ligne,a=y0*(1-e),b=(H-y0)*(1-e);
+    page.style.clipPath=q<=.12?'inset(50%)':e>=1?'none':`inset(${a.toFixed(1)}px 0 ${b.toFixed(1)}px 0)`;
+    fentes[0].style.transform=`translateY(${a.toFixed(1)}px)`;fentes[1].style.transform=`translateY(${(H-b).toFixed(1)}px)`;
+    fentes.forEach(f=>{f.style.opacity=(Math.min(part(q,.02,.12),1-part(e,.94,1))).toFixed(3);});
+    const m=arrive(part(q,.42,.92));adresse.style.opacity=m.toFixed(3);adresse.style.transform=`translateY(${((1-m)*70).toFixed(1)}px)`;
+    grand.style.transform=`translateY(${((1-arrive(part(q,.34,.9)))*60).toFixed(1)}%)`;
+}};
+
+return [ouverture,manifeste,ile,helium,vitrine,tom,contact];
 };
 
 // ---------- La boucle
@@ -234,7 +294,9 @@ const image=t=>{
         const dedans=y+H*1.15>s.haut&&y-H*.15<s.haut+s.long;
         if(!dedans&&s.vu===false)continue;
         s.vu=dedans;
-        s.jouer((y-s.haut)/Math.max(1,s.long-H),t);
+        // une scène à « entree » passe ses 100 premiers vh à se découvrir (q), une scène à « sortie » ses 100 derniers à laisser place
+        const q=(y-s.haut)/H,utile=Math.max(1,s.long-H*(s.entree||s.sortie?2:1));
+        s.jouer((y-s.haut-(s.entree?H:0))/utile,t,s.entree?borne(q):1);
         if(dedans&&s.continu)encore=true;
     }
     if(encore&&!document.hidden)demander();else avant=0;
@@ -255,10 +317,11 @@ haut.addEventListener('change',tout);
 // ---------- Les pages. Un lien interne remplace seulement le contenu : le lecteur de musique n'est jamais coupé.
 // Sans script, ou si le chargement échoue, les liens marchent normalement.
 const scenesDeLaPage=()=>{
-    const finNom=$('#fin-nom'),fin={el:$('.fin'),jouer(){const r=this.el.getBoundingClientRect(),q=borne(1-(r.bottom-H)/(H*.8));finNom.style.transform=`translateY(${((1-arrive(q))*70).toFixed(1)}%)`;}};
+    const finNom=$('#fin-nom'),fin={ // sur les autres pages, le bas arrive simplement
+        el:$('.fin'),jouer(){const r=this.el.getBoundingClientRect(),q=borne(1-(r.bottom-H)/(H*.8));finNom.style.transform=`translateY(${((1-arrive(q))*70).toFixed(1)}%)`;}};
     const vitrine=$('main').dataset.page==='accueil';
     entete.classList.toggle('passe',!vitrine);entete.classList.toggle('plein',!vitrine);entete.classList.remove('cache');
-    return vitrine?[...accueil(),fin]:[fin];
+    return vitrine?accueil():[fin];
 };
 const propre=()=>scrollTo({top:0,behavior:'instant'});
 let ici=location.pathname,numero=0;
@@ -302,49 +365,62 @@ document.addEventListener('click',async e=>{
     setTimeout(()=>{t.textContent='Copier';},2200);
 });
 
-// ---------- Musique : le lecteur officiel de YouTube, chargé seulement quand le visiteur le demande.
+// ---------- Musique : le lecteur audio de SoundCloud, avec le morceau publié par Prismo. Rien n'est chargé avant le clic.
 // Le morceau part à 1:06 et y revient à la fin ; le son monte en douceur.
-const VIDEO='SC1FgjqDscA',DEPART=66,VOLUME=55;
-const disque=$('#disque'),son=$('#son'),lire=$('#disque-lire'),temps=$('#disque-temps'),eclat=$('#eclat'),racine=document.documentElement;
-let lecteur=null,joue=false,minuteur=0,fondu=0;
+const MORCEAU='https://api.soundcloud.com/tracks/285864023',PAGE='https://soundcloud.com/prismomusic/yougotit',DEPART=66000,VOLUME=60;
+const disque=$('#disque'),son=$('#son'),lire=$('#disque-lire'),temps=$('#disque-temps'),eclat=$('#eclat'),source=$('#disque-source'),racine=document.documentElement;
+let lecteur=null,joue=false,duree=0,cale=false,fondu=0;
 const etat=j=>{
+    if(j===joue)return;
     joue=j;racine.classList.toggle('joue',j);disque.classList.toggle('arret',!j);
     lire.setAttribute('aria-label',j?'Pause':'Lecture');son.setAttribute('aria-pressed',j);son.setAttribute('aria-label',j?'Mettre la musique en pause':'Lancer la musique');
-    clearInterval(minuteur);
-    if(j)minuteur=setInterval(()=>{const d=lecteur.getDuration()||1;temps.style.transform='scaleX('+borne((lecteur.getCurrentTime()-DEPART)/(d-DEPART)).toFixed(4)+')';},500);
 };
-const monter=()=>{clearInterval(fondu);let v=0;lecteur.setVolume(0);fondu=setInterval(()=>{v+=2;lecteur.setVolume(Math.min(v,VOLUME));if(v>=VOLUME)clearInterval(fondu);},70);};
-const echec=()=>{disque.classList.add('arret');racine.classList.remove('joue');$('.disque-video').innerHTML='<a class="lien" style="display:block;margin:60px 20px;padding:0 0 6px;width:max-content" href="https://www.youtube.com/watch?v='+VIDEO+'&t='+DEPART+'s" target="_blank" rel="noopener">Écouter sur YouTube</a>';lecteur=null;joue=false;};
+const monter=()=>{clearInterval(fondu);let v=0;fondu=setInterval(()=>{v+=2;if(!lecteur||v>=VOLUME)clearInterval(fondu);if(lecteur)lecteur.setVolume(Math.min(v,VOLUME));},60);};
+const echec=()=>{lecteur=null;joue=true;etat(false);source.innerHTML='';open(PAGE,'_blank','noopener');};
 const charger=()=>new Promise((ok,non)=>{
-    if(window.YT&&YT.Player)return ok();
-    window.onYouTubeIframeAPIReady=ok;
-    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=non;document.head.append(s);
+    if(window.SC&&SC.Widget)return ok();
+    const s=document.createElement('script');s.src='https://w.soundcloud.com/player/api.js';s.onload=ok;s.onerror=non;document.head.append(s);
 });
 const lancer=e=>{
-    if(lecteur&&lecteur.playVideo){joue?lecteur.pauseVideo():lecteur.playVideo();return;}
+    if(lecteur){joue?lecteur.pause():lecteur.play();return;}
     if(!disque.hidden)return; // déjà en train de charger
     const b=e.currentTarget.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
     eclat.style.setProperty('--ex',x+'px');eclat.style.setProperty('--ey',y+'px');
     eclat.style.setProperty('--ez',Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/5*1.05));
     eclat.classList.remove('part');void eclat.offsetWidth;eclat.classList.add('part');
     disque.hidden=false;racine.classList.add('musique');
+    brancher();
+};
+const brancher=()=>{
+    source.innerHTML='';lecteur=null;cale=false;
+    const cadre=document.createElement('iframe');
+    cadre.title='Prismo, You Got It (SoundCloud)';cadre.allow='autoplay';cadre.scrolling='no';
+    cadre.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(MORCEAU)+'&auto_play=true&color=%23ff5b2e&inverse=true&hide_related=true&show_comments=false&show_teaser=false';
+    source.append(cadre);
     charger().then(()=>{
-        if(disque.hidden)return;
-        lecteur=new YT.Player('disque-yt',{width:264,height:200,videoId:VIDEO,host:'https://www.youtube-nocookie.com',playerVars:{start:DEPART,autoplay:1,controls:0,rel:0,playsinline:1,fs:0,origin:location.origin},
-            events:{
-                onReady(ev){const f=ev.target.getIframe();f.title='Prismo, You Got It (YouTube)';monter();ev.target.playVideo();},
-                onStateChange(ev){if(ev.data===YT.PlayerState.PLAYING)etat(true);else if(ev.data===YT.PlayerState.PAUSED)etat(false);else if(ev.data===YT.PlayerState.ENDED){ev.target.seekTo(DEPART,true);ev.target.playVideo();}},
-                onError:echec}});
+        if(!cadre.isConnected)return; // fermé entre-temps
+        const l=SC.Widget(cadre),E=SC.Widget.Events;
+        l.bind(E.READY,()=>{lecteur=l;l.setVolume(0);l.getDuration(d=>{duree=d;});l.play();});
+        l.bind(E.PLAY,()=>etat(true));
+        l.bind(E.PAUSE,()=>etat(false));
+        l.bind(E.PLAY_PROGRESS,p=>{
+            if(!cale){ // le début se lit en silence, le temps de se caler sur 1:06
+                if(p.currentPosition<DEPART-500){l.setVolume(0);l.seekTo(DEPART);return;}
+                cale=true;monter();
+            }
+            temps.style.transform='scaleX('+borne((p.currentPosition-DEPART)/Math.max(1,duree-DEPART)).toFixed(4)+')';
+        });
+        // fin du morceau : un lecteur arrivé au bout ne repart pas de façon sûre, on en met un neuf
+        l.bind(E.FINISH,()=>{if(lecteur===l)brancher();});
+        l.bind(E.ERROR,echec);
     },echec);
 };
 eclat.addEventListener('animationend',()=>eclat.classList.remove('part'));
 document.addEventListener('click',e=>{const b=e.target.closest('#ouv-son');if(b)lancer({currentTarget:b});}); // ce bouton va et vient avec l'accueil
 son.addEventListener('click',lancer);lire.addEventListener('click',lancer);
 $('#disque-fermer').addEventListener('click',()=>{
-    clearInterval(fondu);etat(false);
-    if(lecteur&&lecteur.destroy)lecteur.destroy();
-    lecteur=null;disque.hidden=true;racine.classList.remove('musique');temps.style.transform='';
-    $('.disque-video').innerHTML='<div id="disque-yt"></div>';son.focus();
+    clearInterval(fondu);etat(false);lecteur=null;source.innerHTML='';
+    disque.hidden=true;racine.classList.remove('musique');temps.style.transform='';son.focus();
 });
 // le lecteur se déplace en le tenant par le bas, sans sortir de l'écran
 {const poignee=$('#disque-bas');let d=null,dx=0,dy=0;

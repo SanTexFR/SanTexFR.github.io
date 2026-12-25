@@ -19,8 +19,8 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className='js'</script>
-<link rel="stylesheet" href="/style.css">
-<script src="/script.js" defer></script>
+<link rel="stylesheet" href="/style.css?v=2">
+<script src="/script.js?v=2" defer></script>
 </head>
 <body>
 <a class="passer" href="#contenu">Aller au contenu</a>
@@ -57,13 +57,13 @@
 </main>
 
 <aside class="disque" id="disque" aria-label="Musique" hidden>
- <div class="disque-video"><div id="disque-yt"></div></div>
  <div class="disque-bas" id="disque-bas">
   <button type="button" class="disque-lire" id="disque-lire" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/><path class="ic-lire" d="M8 5.2v13.6L19 12z"/></svg></button>
-  <p><b>You Got It</b><a href="https://www.youtube.com/watch?v=SC1FgjqDscA&amp;t=66s" target="_blank" rel="noopener">Prismo, feat. Billyracxx</a></p>
+  <p><b>You Got It</b><a href="https://soundcloud.com/prismomusic/yougotit" target="_blank" rel="noopener">Prismo, feat. Billyracxx</a></p>
   <button type="button" class="disque-fermer" id="disque-fermer" aria-label="Couper et fermer la musique"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <span class="disque-temps" aria-hidden="true"><i id="disque-temps"></i></span>
  </div>
+ <div class="disque-source" id="disque-source"></div>
 </aside>
 <div class="eclat" id="eclat" aria-hidden="true"></div>
 </body>

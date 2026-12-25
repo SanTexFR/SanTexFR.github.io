@@ -57,11 +57,11 @@ img,canvas{display:block;max-width:100%}
 .eclat{position:fixed;z-index:15;left:var(--ex,50%);top:var(--ey,90%);width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--vif);transform:scale(0);pointer-events:none;visibility:hidden}
 .eclat.part{visibility:visible;animation:eclat 1.15s cubic-bezier(.7,0,.2,1)}
 @keyframes eclat{0%{transform:scale(0);opacity:1}55%{transform:scale(var(--ez,400));opacity:1}100%{transform:scale(var(--ez,400));opacity:0}}
-.disque{position:fixed;z-index:16;right:max(16px,2vw);bottom:max(16px,2vw);width:264px;background:#17191c;color:var(--papier);border-radius:18px;overflow:hidden;box-shadow:0 24px 70px -18px rgba(0,0,0,.75),0 0 0 1px #2e3136;translate:var(--dx,0) var(--dy,0);animation:pose .8s .45s cubic-bezier(.2,.9,.2,1) both}
+.disque{position:fixed;z-index:16;right:max(16px,2vw);bottom:max(16px,2vw);width:292px;background:#17191c;color:var(--papier);border-radius:18px;overflow:hidden;box-shadow:0 24px 70px -18px rgba(0,0,0,.75),0 0 0 1px #2e3136;translate:var(--dx,0) var(--dy,0);animation:pose .8s .45s cubic-bezier(.2,.9,.2,1) both}
 .disque[hidden]{display:none}
 @keyframes pose{from{transform:translateY(130%) rotate(5deg)}}
-.disque-video{height:200px;background:#000}
-.disque-video iframe,.disque-video>div{display:block;width:100%;height:200px;border:0}
+.disque-source{height:20px;background:#17191c}
+.disque-source iframe{display:block;width:100%;height:20px;border:0}
 .disque-bas{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:12px 10px 14px 12px;cursor:grab;touch-action:none;user-select:none}
 .disque-bas:active{cursor:grabbing}
 .disque-bas button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer}
@@ -74,7 +74,7 @@ img,canvas{display:block;max-width:100%}
 .disque-fermer path{stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .disque-bas p{font-size:14px;line-height:1.3;min-width:0}
 .disque-bas b{display:block;font-size:16px}
-.disque-bas a{color:var(--gris);text-decoration:none}
+.disque-bas a{color:var(--gris);text-decoration:none;font-size:13px;white-space:nowrap}
 .disque-bas a:hover{color:var(--papier)}
 .disque-temps{position:absolute;left:0;right:0;top:0;height:3px;background:#2e3136}
 .disque-temps i{display:block;height:100%;background:var(--vif);transform:scaleX(0);transform-origin:0 50%}
@@ -114,7 +114,8 @@ img,canvas{display:block;max-width:100%}
 .vue img{width:100%;height:auto}
 
 /* accueil : les trois sites */
-.vitrine{position:relative;z-index:2;background:var(--papier);color:var(--encre);padding:13vh var(--marge) 15vh}
+.vitrine{position:relative;z-index:2;color:var(--encre)}
+.vitrine-in{background:var(--papier);padding:13vh var(--marge) 24vh}
 .vitrine-tete{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:16px 40px;margin-bottom:6vh}
 .vitrine-rang{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,32px)}
 .vitrine .vue{aspect-ratio:4/5}
@@ -122,8 +123,8 @@ img,canvas{display:block;max-width:100%}
 .vitrine .cadre:hover{transform:translateY(-10px)}
 
 /* Tom ASMR */
-.tom{z-index:2}
-#ondes{display:none}
+.tom{z-index:3}
+#ondes,#bord,#blocs,.fente{display:none}
 .tom h2{font-size:clamp(58px,15.4vw,290px);letter-spacing:-.06em;white-space:nowrap;margin:.12em 0 .16em}
 .tom-av,.tom-ap{font-size:clamp(18px,1.9vw,30px);font-weight:500;color:var(--gris)}
 .tom-ap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 34px}
@@ -206,13 +207,13 @@ button.bouton{border:0;font:inherit;cursor:pointer}
 .bouton:hover{background:var(--vif);color:var(--encre)}
 .fin-nom{font-weight:800;font-size:20.3vw;letter-spacing:-.065em;line-height:.74;white-space:nowrap;text-align:center;color:var(--vif);padding-bottom:.05em;user-select:none}
 
-@media(min-width:901px){.musique .chiffres{right:calc(max(16px,2vw) + 300px)!important}.musique .chiffres dd{font-size:clamp(48px,6.6vw,118px)}}
+@media(min-width:901px){.musique .chiffres{right:calc(max(16px,2vw) + 328px)!important}.musique .chiffres dd{font-size:clamp(48px,6.6vw,118px)}}
 @media(max-width:700px){
  .ouv-role{bottom:auto;top:84px}.ouv-son{left:var(--marge);transform:none}
- .disque{width:220px}
+ .disque{width:268px}
  .haut{padding:12px var(--marge);font-size:15px}
  .haut nav{gap:15px}
- .vitrine{padding-left:0;padding-right:0}
+ .vitrine-in{padding-left:0;padding-right:0}
  .vitrine-tete{padding:0 var(--marge)}
  .vitrine-rang{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--marge);padding:0 var(--marge) 26px;scrollbar-width:none}
  .vitrine-rang .cadre{flex:0 0 76vw;scroll-snap-align:start}
@@ -228,10 +229,26 @@ button.bouton{border:0;font:inherit;cursor:pointer}
 @media(min-height:480px){
  .js .plan{position:sticky;top:0;height:100vh;height:100svh;min-height:0;overflow:hidden}
  .js .ouverture{height:190vh}
- .js .manifeste{height:210vh}
- .js .ile{height:380vh;border-radius:clamp(24px,4vw,56px) clamp(24px,4vw,56px) 0 0;margin-top:-100vh}
- .js .ile .plan{border-radius:inherit}
- .js .helium{height:320vh}
+ .js .manifeste{height:240vh}
+ .js .ile{height:480vh;margin-top:-200vh;background:none}
+
+ /* Les transitions. Une scène qui arrive est déjà fixée à l'écran, par-dessus la précédente encore en place : elle
+    commence 200vh plus tôt, et script.js la découvre pendant les 100 premiers. */
+ .js #blocs{display:block;position:absolute;inset:0;width:100%;height:100%}
+ .js .vitrine{margin-top:-200vh}
+ .js .vitrine::after{content:"";display:block;height:165vh} /* 100 pour la transition, 65 pour rester devant les sites */
+ .js .vitrine-in{position:sticky;top:0;min-height:100vh;clip-path:inset(50%)}
+ .js #bord{display:block;position:absolute;left:0;bottom:calc(100% - 2px);width:100%;height:46vh;pointer-events:none}
+ .js .fin-scene{position:relative;z-index:4;margin-top:-200vh;height:200vh;scroll-margin-top:-100vh}
+ .js .fin-cadre{position:sticky;top:0;height:100vh;height:100svh}
+ .js .fin-cadre .fin{height:100%;clip-path:inset(50%)}
+ .js .fin-cadre .fin{min-height:0}
+ .js .fin-cadre .fin-nom{margin:auto 0}
+ .js .fin-cadre .fin-in{padding:13vh var(--marge) 3vh}
+ .js .fin-cadre h2{font-size:min(clamp(44px,8.6vw,148px),15vh)}
+ .js .fin-cadre .fin-liens{margin-top:min(44px,5vh)}
+ .js .fente{display:block;position:absolute;left:0;right:0;top:0;height:3px;margin-top:-1.5px;background:var(--vif);opacity:0}
+ .js .helium{height:420vh}
  .js .ouverture .nom{transform-origin:var(--ox,50%) var(--oy,50%);will-change:auto}
 
  .js .ile .plan,.js .helium .plan{padding:0}
@@ -240,7 +257,7 @@ button.bouton{border:0;font:inherit;cursor:pointer}
  .js .etape-titre{width:auto;max-width:none}
  .js .etape-titre p{max-width:27em}
  .js .chiffres{position:absolute;inset:auto var(--marge) 7vh;opacity:0;visibility:hidden}
- .js .chiffres dl{grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:end;margin-bottom:18px}
+ .js .chiffres dl{grid-template-columns:repeat(3,auto);justify-content:space-between;align-items:start;margin-bottom:18px}
 
  .js .he-titre{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 var(--marge)}
  .js .he-panel{position:absolute;left:50%;top:50%;margin:0;display:block;width:min(76vw,calc(74vh*1.6));aspect-ratio:16/10;border-radius:16px;transform-origin:50% 50%;box-shadow:0 0 0 1px #2a2d3a,0 60px 140px -40px rgba(80,84,220,.5);overflow:hidden;background:#090a0f}
@@ -251,10 +268,16 @@ button.bouton{border:0;font:inherit;cursor:pointer}
  .js .he-sauve{position:absolute;inset:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:5vw;padding:10vh var(--marge) 6vh;opacity:0;visibility:hidden}
  .js #sauve{display:block;width:100%;height:min(66vh,620px)}
 
- .js .tom{height:150vh}
+ .js .tom{height:250vh}
  .js .tom .plan{display:grid;align-items:center;padding:0 var(--marge)}
  .js #ondes{display:block;position:absolute;inset:0;width:100%;height:100%}
  .js .tom-txt{position:relative}
+}
+@media(min-height:480px) and (min-width:701px){
+ .js .vitrine-in{padding-top:11vh}
+ .js .vitrine .vue{aspect-ratio:auto;height:min(37vw,60vh)}
+ .js .vitrine-tete{margin-bottom:4vh}
+ .js .vitrine h2{font-size:min(8.6vw,15vh,148px)}
 }
 @media(min-height:480px) and (max-width:900px){
  .js .etape{top:auto;bottom:6vh;width:auto;right:var(--marge)}
