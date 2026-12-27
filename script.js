@@ -365,63 +365,85 @@ document.addEventListener('click',async e=>{
     setTimeout(()=>{t.textContent='Copier';},2200);
 });
 
-// ---------- Musique : le lecteur audio de SoundCloud, avec le morceau publié par Prismo. Rien n'est chargé avant le clic.
-// Le morceau part à 1:06 et y revient à la fin ; le son monte en douceur.
-const MORCEAU='https://api.soundcloud.com/tracks/285864023',PAGE='https://soundcloud.com/prismomusic/yougotit',DEPART=66000,VOLUME=60;
+// ---------- Musique : le lecteur audio de SoundCloud.
+// Pour changer de morceau : remplacer le numéro MORCEAU, et le titre et le lien dans les pages (« disque-bas »).
+// Elle se lance toute seule : le lecteur se prépare au premier mouvement du visiteur et joue dès que le navigateur
+// l'accepte. La plupart interdisent le son avant un clic, un appui ou une touche : le premier geste suffit, où qu'il soit.
+// Si le visiteur ferme le lecteur, la musique ne se relance plus toute seule, même à sa prochaine visite.
+const MORCEAU=1304072719,DEPART=0,VOLUME=50; // DEPART en millisecondes
 const disque=$('#disque'),son=$('#son'),lire=$('#disque-lire'),temps=$('#disque-temps'),eclat=$('#eclat'),source=$('#disque-source'),racine=document.documentElement;
 let lecteur=null,joue=false,duree=0,cale=false,fondu=0;
+const memoire=v=>{try{if(v===undefined)return localStorage.getItem('musique');localStorage.setItem('musique',v);}catch(e){}return null;};
 const etat=j=>{
     if(j===joue)return;
     joue=j;racine.classList.toggle('joue',j);disque.classList.toggle('arret',!j);
     lire.setAttribute('aria-label',j?'Pause':'Lecture');son.setAttribute('aria-pressed',j);son.setAttribute('aria-label',j?'Mettre la musique en pause':'Lancer la musique');
 };
 const monter=()=>{clearInterval(fondu);let v=0;fondu=setInterval(()=>{v+=2;if(!lecteur||v>=VOLUME)clearInterval(fondu);if(lecteur)lecteur.setVolume(Math.min(v,VOLUME));},60);};
-const echec=()=>{lecteur=null;joue=true;etat(false);source.innerHTML='';open(PAGE,'_blank','noopener');};
 const charger=()=>new Promise((ok,non)=>{
     if(window.SC&&SC.Widget)return ok();
     const s=document.createElement('script');s.src='https://w.soundcloud.com/player/api.js';s.onload=ok;s.onerror=non;document.head.append(s);
 });
-const lancer=e=>{
-    if(lecteur){joue?lecteur.pause():lecteur.play();return;}
-    if(!disque.hidden)return; // déjà en train de charger
-    const b=e.currentTarget.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
-    eclat.style.setProperty('--ex',x+'px');eclat.style.setProperty('--ey',y+'px');
-    eclat.style.setProperty('--ez',Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/5*1.05));
-    eclat.classList.remove('part');void eclat.offsetWidth;eclat.classList.add('part');
-    disque.hidden=false;racine.classList.add('musique');
-    brancher();
+const fermer=()=>{ // tout remettre comme avant la musique
+    clearInterval(fondu);etat(false);lecteur=null;source.innerHTML='';
+    disque.hidden=true;disque.classList.remove('attente');racine.classList.remove('musique');temps.style.transform='';
 };
 const brancher=()=>{
     source.innerHTML='';lecteur=null;cale=false;
     const cadre=document.createElement('iframe');
-    cadre.title='Prismo, You Got It (SoundCloud)';cadre.allow='autoplay';cadre.scrolling='no';
-    cadre.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(MORCEAU)+'&auto_play=true&color=%23ff5b2e&inverse=true&hide_related=true&show_comments=false&show_teaser=false';
+    cadre.title='Indila, Love Story, remix de TeMi1K (SoundCloud)';cadre.allow='autoplay';cadre.scrolling='no';
+    cadre.src='https://w.soundcloud.com/player/?url='+encodeURIComponent('https://api.soundcloud.com/tracks/'+MORCEAU)+'&auto_play=true&color=%23ff5b2e&inverse=true&hide_related=true&show_comments=false&show_teaser=false';
     source.append(cadre);
     charger().then(()=>{
         if(!cadre.isConnected)return; // fermé entre-temps
         const l=SC.Widget(cadre),E=SC.Widget.Events;
         l.bind(E.READY,()=>{lecteur=l;l.setVolume(0);l.getDuration(d=>{duree=d;});l.play();});
-        l.bind(E.PLAY,()=>etat(true));
-        l.bind(E.PAUSE,()=>etat(false));
-        l.bind(E.PLAY_PROGRESS,p=>{
-            if(!cale){ // le début se lit en silence, le temps de se caler sur 1:06
+        let arrete=false; // un dernier signal d'avancée arrive parfois juste après la pause
+        l.bind(E.PLAY,()=>{arrete=false;});
+        l.bind(E.PAUSE,()=>{arrete=true;etat(false);});
+        l.bind(E.PLAY_PROGRESS,p=>{ // le son avance vraiment : c'est le seul signe sûr que le navigateur a accepté
+            if(lecteur!==l||arrete||p.currentPosition<=0)return;
+            if(!cale){
                 if(p.currentPosition<DEPART-500){l.setVolume(0);l.seekTo(DEPART);return;}
-                cale=true;monter();
+                cale=true;disque.classList.remove('attente');racine.classList.add('musique');monter();
             }
+            etat(true);
             temps.style.transform='scaleX('+borne((p.currentPosition-DEPART)/Math.max(1,duree-DEPART)).toFixed(4)+')';
         });
-        // fin du morceau : un lecteur arrivé au bout ne repart pas de façon sûre, on en met un neuf
-        l.bind(E.FINISH,()=>{if(lecteur===l)brancher();});
-        l.bind(E.ERROR,echec);
-    },echec);
+        l.bind(E.FINISH,()=>{if(lecteur===l)brancher();}); // arrivé au bout, un lecteur ne repart pas de façon sûre : on en met un neuf
+        l.bind(E.ERROR,fermer);
+    },fermer);
+};
+const preparer=()=>{if(!disque.hidden)return;disque.hidden=false;disque.classList.add('attente');brancher();};
+const vague=b=>{
+    const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    eclat.style.setProperty('--ex',x+'px');eclat.style.setProperty('--ey',y+'px');
+    eclat.style.setProperty('--ez',Math.ceil(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))/5*1.05));
+    eclat.classList.remove('part');void eclat.offsetWidth;eclat.classList.add('part');
 };
 eclat.addEventListener('animationend',()=>eclat.classList.remove('part'));
-document.addEventListener('click',e=>{const b=e.target.closest('#ouv-son');if(b)lancer({currentTarget:b});}); // ce bouton va et vient avec l'accueil
-son.addEventListener('click',lancer);lire.addEventListener('click',lancer);
-$('#disque-fermer').addEventListener('click',()=>{
-    clearInterval(fondu);etat(false);lecteur=null;source.innerHTML='';
-    disque.hidden=true;racine.classList.remove('musique');temps.style.transform='';son.focus();
-});
+const demarrer=()=>{if(lecteur)lecteur.play();else preparer();}; // en cours de chargement, il part tout seul une fois prêt
+const basculer=b=>{
+    memoire('oui');
+    if(!racine.classList.contains('musique')){vague(b);demarrer();}
+    else if(lecteur)joue?lecteur.pause():lecteur.play();
+};
+document.addEventListener('click',e=>{const b=e.target.closest('#ouv-son');if(b)basculer(b);}); // ce bouton va et vient avec l'accueil
+son.addEventListener('click',()=>basculer(son));lire.addEventListener('click',()=>basculer(lire));
+$('#disque-fermer').addEventListener('click',()=>{memoire('non');fermer();son.focus();});
+
+// démarrage automatique
+if(memoire()!=='non'){
+    const signes=['pointermove','pointerdown','wheel','scroll','touchstart','keydown'],gestes=['click','touchend','keydown'];
+    const premier=()=>{signes.forEach(n=>removeEventListener(n,premier,true));preparer();};
+    signes.forEach(n=>addEventListener(n,premier,{capture:true,passive:true}));
+    const geste=e=>{
+        if(racine.classList.contains('musique')||memoire()==='non'){gestes.forEach(n=>removeEventListener(n,geste,true));return;}
+        if(e.target.closest&&e.target.closest('#son,#ouv-son,#disque'))return; // ces boutons s'en occupent
+        demarrer();
+    };
+    gestes.forEach(n=>addEventListener(n,geste,{capture:true,passive:true}));
+}
 // le lecteur se déplace en le tenant par le bas, sans sortir de l'écran
 {const poignee=$('#disque-bas');let d=null,dx=0,dy=0;
 poignee.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;const r=disque.getBoundingClientRect();d={x:e.clientX-dx,y:e.clientY-dy,g:r.left-dx,h:r.top-dy,l:r.width,a:r.height};poignee.setPointerCapture(e.pointerId);});
